@@ -1,15 +1,28 @@
+using NUnit.Framework;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
+
 
 using UnityEngine.InputSystem.PS5;
+using UnityEngine.UI;
 
 public class TOuchPAd : MonoBehaviour
 {
     [SerializeField] private float speed;
     DualSenseGamepad pad;
     [SerializeField] private AudioSource vibrationSource;
+    [SerializeField] private TextMeshProUGUI codeText;
+    [SerializeField] private TextMeshProUGUI wordText;
+    [SerializeField] private TextMeshProUGUI messageText;
 
+
+
+    private List<String> code = new List<String> { };
+    private List<String> message = new List<string> { };
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -29,7 +42,7 @@ public class TOuchPAd : MonoBehaviour
         pad = DualSenseGamepad.GetBySlotIndex(0);
         pad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
         pad.SetLightBarColor(Color.red);
-        //pad.SetMotorSpeeds(1f, 2f);
+       
 
 
        
@@ -42,7 +55,7 @@ public class TOuchPAd : MonoBehaviour
         effect.right.weapon.endPosition = 8;
         effect.right.weapon.strength = 8;
 
-
+       
 
         pad.SetTriggerEffect(effect);
 
@@ -58,22 +71,110 @@ public class TOuchPAd : MonoBehaviour
 
         //panStereo will effect the motor left (-1f) or right (1f) that will play the audio effect
         //0 will play on both motors equally
-        vibrationSource.panStereo = .8f;
+        vibrationSource.panStereo = 0f;
+
+        vibrationSource.PlayOnGamepad(pad.slotIndex);
+
+        //foreach (String s in code)
+        //{
+        //    wordText.text = s;
+        // }
+
+        wordText.text = String.Join("", code);
+        
+        
+
+       
+
     }
 
     public void OnRightTrigger(InputAction.CallbackContext context)
     {
-        //gameObject.SetActive(false);
-        pad.SetLightBarColor(Color.white);
-        pad.SetMotorSpeeds(0, 1f);
+        if (context.performed)
+        {
+            //gameObject.SetActive(false);
+            pad.SetLightBarColor(Color.white);
+            StartCoroutine(Dash());
+        }
     }
 
     public void OnLeftTrigger(InputAction.CallbackContext context)
     {
-        //gameObject.SetActive(false);
-        pad.SetLightBarColor(Color.white);
-        pad.SetMotorSpeeds(5f, 7f);
+           
+        if (context.performed)
+        {
+            pad.SetLightBarColor(Color.white);
+             StartCoroutine(Dot());
+        }
+ 
+        
+
     }
+
+    public void OnCrouch(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            StartCoroutine(PlayCode());
+        }
+    }
+
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        if(context.performed)
+        {
+            code.Clear();
+            wordText.text = String.Join(" ", code);
+        }
+    }
+
+
+
+
+    IEnumerator Dash()
+    {
+        pad.SetMotorSpeeds(1f, 1f);
+        code.Add(" - ");
+        codeText.text = " - ";
+
+        yield return new WaitForSeconds(.8f);
+        pad.SetMotorSpeeds(0f, 0f);
+    }
+
+
+    IEnumerator Dot()
+    {
+        pad.SetMotorSpeeds(9f, 10f);
+        code.Add(" . ");
+        codeText.text = " . ";
+
+
+        yield return new WaitForSeconds(.2f);
+        pad.SetMotorSpeeds(0f, 0f);
+    }
+
+
+
+    IEnumerator PlayCode()
+    {
+        message.Clear();
+        message.Add(" . ");
+        message.Add(" - ");
+
+        pad.SetMotorSpeeds(9f, 10f);
+        yield return new WaitForSeconds(.2f);
+        pad.SetMotorSpeeds(0f, 0f);
+        yield return new WaitForSeconds(.5f);
+        pad.SetMotorSpeeds(1f, 2f);
+        yield return new WaitForSeconds(.8f);
+        pad.SetMotorSpeeds(0f, 0f);
+
+        messageText.text = String.Join(" ", message);
+
+    }
+
+    
+
 
 
 
