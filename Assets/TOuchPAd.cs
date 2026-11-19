@@ -51,11 +51,16 @@ public class TOuchPAd : MonoBehaviour
         var effect = new UnityEngine.InputSystem.PS5.TriggerEffectParam(UnityEngine.InputSystem.PS5.TriggerEffectMask.L2 | UnityEngine.InputSystem.PS5.TriggerEffectMask.R2);
 
         effect.right.mode = UnityEngine.InputSystem.PS5.TriggerEffectMode.Weapon;
-        effect.right.weapon.startPosition = 3;
-        effect.right.weapon.endPosition = 8;
-        effect.right.weapon.strength = 8;
+        effect.right.weapon.startPosition = 2;
+        effect.right.weapon.endPosition = 3;
+        effect.right.weapon.strength = 7;
 
-       
+        //effect.left.mode = UnityEngine.InputSystem.PS5.TriggerEffectMode.Vibration;
+        //effect.left.vibration.position = 2;
+        //effect.left.vibration.amplitude = 7;
+        //effect.left.vibration.frequency = 55;
+
+
 
         pad.SetTriggerEffect(effect);
 
@@ -75,10 +80,6 @@ public class TOuchPAd : MonoBehaviour
 
         vibrationSource.PlayOnGamepad(pad.slotIndex);
 
-        //foreach (String s in code)
-        //{
-        //    wordText.text = s;
-        // }
 
         wordText.text = String.Join("", code);
         
@@ -133,11 +134,11 @@ public class TOuchPAd : MonoBehaviour
 
     IEnumerator Dash()
     {
-        pad.SetMotorSpeeds(1f, 1f);
+        pad.SetMotorSpeeds(250f, 256f);
         code.Add(" - ");
         codeText.text = " - ";
 
-        yield return new WaitForSeconds(.8f);
+        yield return new WaitForSeconds(.6f);
         pad.SetMotorSpeeds(0f, 0f);
     }
 
@@ -148,6 +149,7 @@ public class TOuchPAd : MonoBehaviour
         code.Add(" . ");
         codeText.text = " . ";
 
+        pad.SetLightBarColor(Color.blue);
 
         yield return new WaitForSeconds(.2f);
         pad.SetMotorSpeeds(0f, 0f);
