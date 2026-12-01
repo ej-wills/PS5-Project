@@ -29,11 +29,7 @@ public class TOuchPAd : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        /*
-                pad.SetLightBarColor(Color.red);
-                pad.SetVibrationMode(VibrationMode.Compatible);*/
-        /* pad = DualSenseGamepad.GetBySlotIndex(0);*/
-        //Debug.Log(pad);
+       
         code.Add(".");
         code.Add("-");
     }
@@ -42,9 +38,10 @@ public class TOuchPAd : MonoBehaviour
     void Update()
     {
 
-        pad = DualSenseGamepad.GetBySlotIndex(0);
-        pad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
-        pad.SetLightBarColor(Color.red);
+        var gamepad = DualSenseGamepad.GetBySlotIndex(0);
+        pad = gamepad;
+        gamepad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
+        gamepad.SetLightBarColor(Color.red);
        
 
 
@@ -63,17 +60,25 @@ public class TOuchPAd : MonoBehaviour
         //effect.left.vibration.amplitude = 7;
         //effect.left.vibration.frequency = 55;
 
+        Debug.Log("code:" + string.Join("", code));
+
+        if(morseCodeDictionary == null)
+        {
+            Debug.Log("Broken");
+        }
         foreach(var value in morseCodeDictionary.translation)
         {
-            if(value.Value == code.ToString())
+            Debug.Log("Dictionary:" +  value.Value);
+
+            if(value.Value == string.Join("", code))
             {
-                Debug.Log(value.Key);
+                Debug.Log("KEYCODE: " + value.Key);
                 break;
             }
         }
 
 
-        pad.SetTriggerEffect(effect);
+        gamepad.SetTriggerEffect(effect);
 
     }
     
@@ -146,8 +151,8 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator Dash()
     {
         pad.SetMotorSpeeds(250f, 256f);
-        code.Add(" - ");
-        codeText.text = " - ";
+        code.Add("-");
+        codeText.text = "-";
 
         yield return new WaitForSeconds(.6f);
         pad.SetMotorSpeeds(0f, 0f);
@@ -157,8 +162,8 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator Dot()
     {
         pad.SetMotorSpeeds(9f, 10f);
-        code.Add(" . ");
-        codeText.text = " . ";
+        code.Add(".");
+        codeText.text = ".";
 
         pad.SetLightBarColor(Color.blue);
 
@@ -171,8 +176,8 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator PlayCode()
     {
         message.Clear();
-        message.Add(" . ");
-        message.Add(" - ");
+        message.Add(".");
+        message.Add("-");
 
         pad.SetMotorSpeeds(9f, 10f);
         yield return new WaitForSeconds(.2f);
