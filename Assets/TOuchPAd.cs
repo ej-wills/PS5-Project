@@ -24,15 +24,18 @@ public class TOuchPAd : MonoBehaviour
     private List<String> code = new List<String> { };
     private List<String> message = new List<string> { };
 
+    MorseCodeDictionary morseCodeDictionary;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-/*
-        pad.SetLightBarColor(Color.red);
-        pad.SetVibrationMode(VibrationMode.Compatible);*/
-       /* pad = DualSenseGamepad.GetBySlotIndex(0);*/
+        /*
+                pad.SetLightBarColor(Color.red);
+                pad.SetVibrationMode(VibrationMode.Compatible);*/
+        /* pad = DualSenseGamepad.GetBySlotIndex(0);*/
         //Debug.Log(pad);
-
+        code.Add(".");
+        code.Add("-");
     }
 
     // Update is called once per frame
@@ -60,6 +63,14 @@ public class TOuchPAd : MonoBehaviour
         //effect.left.vibration.amplitude = 7;
         //effect.left.vibration.frequency = 55;
 
+        foreach(var value in morseCodeDictionary.translation)
+        {
+            if(value.Value == code.ToString())
+            {
+                Debug.Log(value.Key);
+                break;
+            }
+        }
 
 
         pad.SetTriggerEffect(effect);
