@@ -47,7 +47,7 @@ public class TOuchPAd : MonoBehaviour
         var gamepad = DualSenseGamepad.GetBySlotIndex(0);
         pad = gamepad;
         gamepad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
-        gamepad.SetLightBarColor(Color.red);
+        //gamepad.SetLightBarColor(Color.red);
        
 
 
@@ -63,7 +63,7 @@ public class TOuchPAd : MonoBehaviour
 
      
 
-        Debug.Log("code:" + string.Join("", code));
+        
 
         if(morseCodeDictionary == null)
         {
@@ -71,7 +71,7 @@ public class TOuchPAd : MonoBehaviour
         }
         foreach(var value in morseCodeDictionary.translation)
         {
-            Debug.Log("Dictionary:" +  value.Value);
+           
 
             if(value.Value == string.Join("", code))
             {
@@ -105,18 +105,24 @@ public class TOuchPAd : MonoBehaviour
         foreach (var value in morseCodeDictionary.translation)
         {
            
-
-            if (value.Value == string.Join("", code))
+            if(string.Join("", code) == value.Value)
             {
-                Debug.Log("KEYCODE: " + value.Key);
-                wordText.text = value.Key;
-                break;
+                if (string.Join("", message) == string.Join("", code))
+                {
+                    Debug.Log("WOrds: " + string.Join("", code) + "  " + value.Value);
+
+                    wordText.text = value.Key;
+
+                    pad.SetLightBarColor(Color.green);
+                    break;
+              }
             }
-        }
-
-        
-
-
+            else
+            {
+                pad.SetLightBarColor(Color.red);
+                Debug.Log("Wrong Value");
+                }
+        }    
     }
 
     public void OnRightTrigger(InputAction.CallbackContext context)
@@ -156,7 +162,8 @@ public class TOuchPAd : MonoBehaviour
 
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if(context.performed)
+        Debug.Log("Triangle");
+        if(context.started)
         {
             code.Clear();
             wordText.text = String.Join(" ", code);
@@ -169,7 +176,7 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator Dash()
     {
         pad.SetMotorSpeeds(0f, 256f);
-    
+        pad.SetLightBarColor(Color.aquamarine);
 
         vibrationAudioDash.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
         vibrationAudioDash.panStereo = 1f;
@@ -177,7 +184,7 @@ public class TOuchPAd : MonoBehaviour
 
         yield return new WaitForSeconds(.4f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(.3f);
+        yield return new WaitForSeconds(1f);
     }
 
 
@@ -197,7 +204,7 @@ public class TOuchPAd : MonoBehaviour
 
         yield return new WaitForSeconds(.1f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(.3f);
+        yield return new WaitForSeconds(.8f);
 
     }
 
@@ -205,6 +212,7 @@ public class TOuchPAd : MonoBehaviour
 
     IEnumerator PlayCode()
     {
+        code.Clear();
         message.Clear();
         //message.Add(".");
         //message.Add("-");
