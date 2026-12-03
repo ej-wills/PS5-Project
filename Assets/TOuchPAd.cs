@@ -26,6 +26,9 @@ public class TOuchPAd : MonoBehaviour
     [SerializeField] private TextMeshProUGUI wordText;
     [SerializeField] private TextMeshProUGUI messageText;
 
+    private int timeLimit = 10;
+    private float timer;
+
 
 
     private List<String> code = new List<String> { };
@@ -36,7 +39,7 @@ public class TOuchPAd : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-       
+        timer = 0;
        
     }
 
@@ -83,8 +86,19 @@ public class TOuchPAd : MonoBehaviour
 
         gamepad.SetTriggerEffect(effect);
 
+        EndGame();
+
     }
-    
+
+    private void EndGame()
+    {
+      timer = Time.time;
+        if(timer >= timeLimit)
+        {
+            
+        }
+    }
+
     public void OnJump(InputAction.CallbackContext context)
     {
         //gameObject.SetActive(false);
@@ -116,12 +130,12 @@ public class TOuchPAd : MonoBehaviour
                     pad.SetLightBarColor(Color.green);
                     break;
               }
-            }
             else
             {
                 pad.SetLightBarColor(Color.red);
                 Debug.Log("Wrong Value");
-                }
+            }
+            }
         }    
     }
 
@@ -131,7 +145,7 @@ public class TOuchPAd : MonoBehaviour
         { 
             pad.SetLightBarColor(Color.white);
             code.Add("-");
-            codeText.text = "-";
+            codeText.text = string.Join("", code);
             StartCoroutine(Dash());
         }
     }
@@ -143,7 +157,7 @@ public class TOuchPAd : MonoBehaviour
         {
             pad.SetLightBarColor(Color.white);
             code.Add(".");
-            codeText.text = ".";
+            codeText.text = string.Join("", code);
 
             StartCoroutine(Dot());
         }
@@ -166,7 +180,7 @@ public class TOuchPAd : MonoBehaviour
         if(context.started)
         {
             code.Clear();
-            wordText.text = String.Join(" ", code);
+            codeText.text = String.Join(" ", code);
         }
     }
 
@@ -175,22 +189,26 @@ public class TOuchPAd : MonoBehaviour
 
     IEnumerator Dash()
     {
-        pad.SetMotorSpeeds(0f, 256f);
+       
+
+        pad.SetMotorSpeeds(0f, 1f);
         pad.SetLightBarColor(Color.aquamarine);
 
         vibrationAudioDash.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
         vibrationAudioDash.panStereo = 1f;
         vibrationAudioDash.PlayOnGamepad(pad.slotIndex);
 
-        yield return new WaitForSeconds(.4f);
+        yield return new WaitForSeconds(.5f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(10f);
     }
 
 
     IEnumerator Dot()
     {
-        pad.SetMotorSpeeds(100f, 0f);
+      
+
+        pad.SetMotorSpeeds(1f, 0f);
       
 
         vibrationAudioDot.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
@@ -204,7 +222,7 @@ public class TOuchPAd : MonoBehaviour
 
         yield return new WaitForSeconds(.1f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(.8f);
+        yield return new WaitForSeconds(10f);
 
     }
 
@@ -227,13 +245,15 @@ public class TOuchPAd : MonoBehaviour
             if(value == '.')
             {
                 StartCoroutine(Dot());
+                StartCoroutine((Waiting()));
                 Debug.Log("Dot");
                 yield return new WaitForSeconds(.2f);
             }
             if(value == '-')
             {
                 StartCoroutine(Dash());
-              
+                StartCoroutine((Waiting()));
+
                 Debug.Log("Dash");
 
                 yield return new WaitForSeconds(.2f);
@@ -255,6 +275,13 @@ public class TOuchPAd : MonoBehaviour
 
     }
 
+    IEnumerator Waiting()
+    {
+        Debug.Log("Waiting");
+        yield return new WaitForSeconds(200f);
+        Debug.Log("//////");
+
+    }
     
 
 
