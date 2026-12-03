@@ -9,12 +9,19 @@ using TMPro;
 
 using UnityEngine.InputSystem.PS5;
 using UnityEngine.UI;
+using System.Linq;
+using Random = UnityEngine.Random;
 
 public class TOuchPAd : MonoBehaviour
 {
     [SerializeField] private float speed;
     DualSenseGamepad pad;
     [SerializeField] private AudioSource vibrationSource;
+    [SerializeField] private AudioSource vibrationAudioDash;
+    [SerializeField] private AudioSource vibrationAudioDot;
+    
+
+
     [SerializeField] private TextMeshProUGUI codeText;
     [SerializeField] private TextMeshProUGUI wordText;
     [SerializeField] private TextMeshProUGUI messageText;
@@ -24,14 +31,13 @@ public class TOuchPAd : MonoBehaviour
     private List<String> code = new List<String> { };
     private List<String> message = new List<string> { };
 
-    MorseCodeDictionary morseCodeDictionary;
+    [SerializeField] MorseCodeDictionary morseCodeDictionary;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
        
-        code.Add(".");
-        code.Add("-");
+       
     }
 
     // Update is called once per frame
@@ -55,10 +61,7 @@ public class TOuchPAd : MonoBehaviour
         effect.right.weapon.endPosition = 3;
         effect.right.weapon.strength = 7;
 
-        //effect.left.mode = UnityEngine.InputSystem.PS5.TriggerEffectMode.Vibration;
-        //effect.left.vibration.position = 2;
-        //effect.left.vibration.amplitude = 7;
-        //effect.left.vibration.frequency = 55;
+     
 
         Debug.Log("code:" + string.Join("", code));
 
@@ -92,25 +95,37 @@ public class TOuchPAd : MonoBehaviour
 
         //panStereo will effect the motor left (-1f) or right (1f) that will play the audio effect
         //0 will play on both motors equally
-        vibrationSource.panStereo = 0f;
+        vibrationSource.panStereo = 1f;
 
         vibrationSource.PlayOnGamepad(pad.slotIndex);
 
 
-        wordText.text = String.Join("", code);
-        
+       // wordText.text = String.Join("", code);
+
+        foreach (var value in morseCodeDictionary.translation)
+        {
+           
+
+            if (value.Value == string.Join("", code))
+            {
+                Debug.Log("KEYCODE: " + value.Key);
+                wordText.text = value.Key;
+                break;
+            }
+        }
+
         
 
-       
 
     }
 
     public void OnRightTrigger(InputAction.CallbackContext context)
     {
         if (context.performed)
-        {
-            //gameObject.SetActive(false);
+        { 
             pad.SetLightBarColor(Color.white);
+            code.Add("-");
+            codeText.text = "-";
             StartCoroutine(Dash());
         }
     }
@@ -121,7 +136,10 @@ public class TOuchPAd : MonoBehaviour
         if (context.performed)
         {
             pad.SetLightBarColor(Color.white);
-             StartCoroutine(Dot());
+            code.Add(".");
+            codeText.text = ".";
+
+            StartCoroutine(Dot());
         }
  
         
@@ -150,25 +168,37 @@ public class TOuchPAd : MonoBehaviour
 
     IEnumerator Dash()
     {
-        pad.SetMotorSpeeds(250f, 256f);
-        code.Add("-");
-        codeText.text = "-";
+        pad.SetMotorSpeeds(0f, 256f);
+    
 
-        yield return new WaitForSeconds(.6f);
+        vibrationAudioDash.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
+        vibrationAudioDash.panStereo = 1f;
+        vibrationAudioDash.PlayOnGamepad(pad.slotIndex);
+
+        yield return new WaitForSeconds(.4f);
         pad.SetMotorSpeeds(0f, 0f);
+        yield return new WaitForSeconds(.3f);
     }
 
 
     IEnumerator Dot()
     {
-        pad.SetMotorSpeeds(9f, 10f);
-        code.Add(".");
-        codeText.text = ".";
+        pad.SetMotorSpeeds(100f, 0f);
+      
+
+        vibrationAudioDot.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
+        vibrationAudioDot.panStereo = -1f;
+        vibrationAudioDot.PlayOnGamepad(pad.slotIndex);
+
+        
+
 
         pad.SetLightBarColor(Color.blue);
 
-        yield return new WaitForSeconds(.2f);
+        yield return new WaitForSeconds(.1f);
         pad.SetMotorSpeeds(0f, 0f);
+        yield return new WaitForSeconds(.3f);
+
     }
 
 
@@ -176,16 +206,42 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator PlayCode()
     {
         message.Clear();
-        message.Add(".");
-        message.Add("-");
+        //message.Add(".");
+        //message.Add("-");
 
-        pad.SetMotorSpeeds(9f, 10f);
-        yield return new WaitForSeconds(.2f);
-        pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(.5f);
-        pad.SetMotorSpeeds(1f, 2f);
-        yield return new WaitForSeconds(.8f);
-        pad.SetMotorSpeeds(0f, 0f);
+        var randomLetter = morseCodeDictionary.translation.Keys.ToArray()[(int)Random.Range(0, morseCodeDictionary.translation.Keys.Count - 1)];
+        var randomCode = morseCodeDictionary.translation[randomLetter];
+        message.Add(randomCode.ToString());
+
+        foreach ( char value in randomCode)
+        {
+            Debug.Log("CHar: "+ value);
+            if(value == '.')
+            {
+                StartCoroutine(Dot());
+                Debug.Log("Dot");
+                yield return new WaitForSeconds(.2f);
+            }
+            if(value == '-')
+            {
+                StartCoroutine(Dash());
+              
+                Debug.Log("Dash");
+
+                yield return new WaitForSeconds(.2f);
+            }
+            else
+            {
+                Debug.Log("Broke");
+            }
+        }
+        //pad.SetMotorSpeeds(9f, 10f);
+        //yield return new WaitForSeconds(.2f);
+        //pad.SetMotorSpeeds(0f, 0f);
+        //yield return new WaitForSeconds(.5f);
+        //pad.SetMotorSpeeds(1f, 2f);
+        //yield return new WaitForSeconds(.8f);
+        //pad.SetMotorSpeeds(0f, 0f);
 
         messageText.text = String.Join(" ", message);
 
