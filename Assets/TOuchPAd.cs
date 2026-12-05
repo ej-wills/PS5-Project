@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 
 using UnityEngine.InputSystem.PS5;
@@ -52,7 +53,9 @@ public class TOuchPAd : MonoBehaviour
         gamepad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
         //gamepad.SetLightBarColor(Color.red);
        
-
+        timer -= Time.deltaTime;
+        Mathf.FloorToInt(timer);
+        messageText.text = timer.ToString();
 
        
 
@@ -95,7 +98,7 @@ public class TOuchPAd : MonoBehaviour
       timer = Time.time;
         if(timer >= timeLimit)
         {
-            
+            SceneManager.LoadScene("EndScene");
         }
     }
 
@@ -198,6 +201,9 @@ public class TOuchPAd : MonoBehaviour
         vibrationAudioDash.panStereo = 1f;
         vibrationAudioDash.PlayOnGamepad(pad.slotIndex);
 
+        gameObject.GetComponent<Renderer>().material.color = Color.aquamarine;
+
+
         yield return new WaitForSeconds(.5f);
         pad.SetMotorSpeeds(0f, 0f);
         yield return new WaitForSeconds(10f);
@@ -215,7 +221,7 @@ public class TOuchPAd : MonoBehaviour
         vibrationAudioDot.panStereo = -1f;
         vibrationAudioDot.PlayOnGamepad(pad.slotIndex);
 
-        
+        gameObject.GetComponent<Renderer>().material.color = Color.blue;
 
 
         pad.SetLightBarColor(Color.blue);
@@ -271,7 +277,7 @@ public class TOuchPAd : MonoBehaviour
         //yield return new WaitForSeconds(.8f);
         //pad.SetMotorSpeeds(0f, 0f);
 
-        messageText.text = String.Join(" ", message);
+       // messageText.text = String.Join(" ", message);
 
     }
 
