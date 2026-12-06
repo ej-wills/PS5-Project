@@ -112,6 +112,7 @@ public class TOuchPAd : MonoBehaviour
         if(gameTimer <= 0)
         {
             SceneManager.LoadScene("EndScene");
+            pad.SetMotorSpeeds(0f, 0f);
         }
     }
 
@@ -207,7 +208,7 @@ public class TOuchPAd : MonoBehaviour
        
         yield return new WaitForSeconds(.1f);
 
-        pad.SetMotorSpeeds(0f, 1f);
+        pad.SetMotorSpeeds(0f, 10f);
         pad.SetLightBarColor(Color.purple);
         yield return new WaitForSeconds(.1f);
 
