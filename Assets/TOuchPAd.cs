@@ -27,23 +27,29 @@ public class TOuchPAd : MonoBehaviour
     [SerializeField] private TextMeshProUGUI wordText;
     [SerializeField] private TextMeshProUGUI messageText;
 
-    private int timeLimit = 10;
-    private float timer;
+   
+    private float gameTimer = 30;
+    private bool isPlaying = false;
+    private bool isCounting = false;
 
 
 
     private List<String> code = new List<String> { };
     private List<String> message = new List<string> { };
+    public static List<String> word = new List<string> { };
 
     [SerializeField] MorseCodeDictionary morseCodeDictionary;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        timer = 0;
+        gameTimer = 30;
        
     }
-
+    private void Start()
+    {
+        isPlaying = true;
+    }
     // Update is called once per frame
     void Update()
     {
@@ -51,11 +57,7 @@ public class TOuchPAd : MonoBehaviour
         var gamepad = DualSenseGamepad.GetBySlotIndex(0);
         pad = gamepad;
         gamepad.SetVibrationMode(VibrationMode.AdvancedAndCompatible);
-        //gamepad.SetLightBarColor(Color.red);
-       
-        timer -= Time.deltaTime;
-        Mathf.FloorToInt(timer);
-        messageText.text = timer.ToString();
+        
 
        
 
@@ -68,7 +70,10 @@ public class TOuchPAd : MonoBehaviour
         effect.right.weapon.strength = 7;
 
      
-
+        if(isPlaying && !isCounting)
+        {
+            StartCoroutine(Coundown());
+        }
         
 
         if(morseCodeDictionary == null)
@@ -93,10 +98,18 @@ public class TOuchPAd : MonoBehaviour
 
     }
 
+    private IEnumerator Coundown()
+    {
+
+        gameTimer -= Time.deltaTime;
+        messageText.text = Mathf.FloorToInt(gameTimer).ToString();
+        yield return new WaitForSeconds(1f);
+    }
+
     private void EndGame()
     {
-      timer = Time.time;
-        if(timer >= timeLimit)
+     
+        if(gameTimer <= 0)
         {
             SceneManager.LoadScene("EndScene");
         }
@@ -104,20 +117,19 @@ public class TOuchPAd : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext context)
     {
-        //gameObject.SetActive(false);
+        
         pad.SetLightBarColor(Color.white);
-       // pad.SetMotorSpeeds(1f, 2f);
+       
 
         vibrationSource.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Vibration;
 
-        //panStereo will effect the motor left (-1f) or right (1f) that will play the audio effect
-        //0 will play on both motors equally
+     
         vibrationSource.panStereo = 1f;
 
         vibrationSource.PlayOnGamepad(pad.slotIndex);
 
 
-       // wordText.text = String.Join("", code);
+       
 
         foreach (var value in morseCodeDictionary.translation)
         {
@@ -146,7 +158,7 @@ public class TOuchPAd : MonoBehaviour
     {
         if (context.performed)
         { 
-            pad.SetLightBarColor(Color.white);
+            
             code.Add("-");
             codeText.text = string.Join("", code);
             StartCoroutine(Dash());
@@ -158,7 +170,7 @@ public class TOuchPAd : MonoBehaviour
            
         if (context.performed)
         {
-            pad.SetLightBarColor(Color.white);
+         
             code.Add(".");
             codeText.text = string.Join("", code);
 
@@ -193,42 +205,47 @@ public class TOuchPAd : MonoBehaviour
     IEnumerator Dash()
     {
        
+        yield return new WaitForSeconds(.1f);
 
         pad.SetMotorSpeeds(0f, 1f);
-        pad.SetLightBarColor(Color.aquamarine);
+        pad.SetLightBarColor(Color.purple);
+        yield return new WaitForSeconds(.1f);
 
         vibrationAudioDash.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
         vibrationAudioDash.panStereo = 1f;
         vibrationAudioDash.PlayOnGamepad(pad.slotIndex);
 
-        gameObject.GetComponent<Renderer>().material.color = Color.aquamarine;
+        gameObject.GetComponent<Renderer>().material.color = Color.purple;
 
 
-        yield return new WaitForSeconds(.5f);
+        yield return new WaitForSeconds(.8f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(10f);
+  
+        
     }
 
 
     IEnumerator Dot()
     {
       
+        yield return new WaitForSeconds(.1f);
 
         pad.SetMotorSpeeds(1f, 0f);
+        pad.SetLightBarColor(Color.blue);
       
+        yield return new WaitForSeconds(.1f);
 
         vibrationAudioDot.gamepadSpeakerOutputType = GamepadSpeakerOutputType.Speaker;
         vibrationAudioDot.panStereo = -1f;
         vibrationAudioDot.PlayOnGamepad(pad.slotIndex);
-
         gameObject.GetComponent<Renderer>().material.color = Color.blue;
 
 
-        pad.SetLightBarColor(Color.blue);
 
-        yield return new WaitForSeconds(.1f);
+
+        yield return new WaitForSeconds(.4f);
         pad.SetMotorSpeeds(0f, 0f);
-        yield return new WaitForSeconds(10f);
+      
 
     }
 
@@ -238,12 +255,13 @@ public class TOuchPAd : MonoBehaviour
     {
         code.Clear();
         message.Clear();
-        //message.Add(".");
-        //message.Add("-");
+
 
         var randomLetter = morseCodeDictionary.translation.Keys.ToArray()[(int)Random.Range(0, morseCodeDictionary.translation.Keys.Count - 1)];
         var randomCode = morseCodeDictionary.translation[randomLetter];
         message.Add(randomCode.ToString());
+        word.Add(randomLetter);
+
 
         foreach ( char value in randomCode)
         {
@@ -251,43 +269,34 @@ public class TOuchPAd : MonoBehaviour
             if(value == '.')
             {
                 StartCoroutine(Dot());
-                StartCoroutine((Waiting()));
+              
+               
                 Debug.Log("Dot");
-                yield return new WaitForSeconds(.2f);
+                yield return new WaitForSeconds(.4f);
             }
             if(value == '-')
             {
                 StartCoroutine(Dash());
-                StartCoroutine((Waiting()));
-
+               
+               
                 Debug.Log("Dash");
 
-                yield return new WaitForSeconds(.2f);
+                yield return new WaitForSeconds(.4f);
             }
             else
             {
                 Debug.Log("Broke");
             }
+
+            Debug.Log(string.Join("", word));
         }
-        //pad.SetMotorSpeeds(9f, 10f);
-        //yield return new WaitForSeconds(.2f);
-        //pad.SetMotorSpeeds(0f, 0f);
-        //yield return new WaitForSeconds(.5f);
-        //pad.SetMotorSpeeds(1f, 2f);
-        //yield return new WaitForSeconds(.8f);
-        //pad.SetMotorSpeeds(0f, 0f);
-
-       // messageText.text = String.Join(" ", message);
+     
 
     }
 
-    IEnumerator Waiting()
-    {
-        Debug.Log("Waiting");
-        yield return new WaitForSeconds(200f);
-        Debug.Log("//////");
+   
 
-    }
+   
     
 
 
